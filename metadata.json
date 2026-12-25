@@ -1,0 +1,6 @@
+{
+  "name": "MandiMitra - Smart Mandi & Crop Return Comparison",
+  "description": "Agricultural market comparison tool for farmers to calculate real net profit across mandis considering transport, cess, and handling costs.",
+  "requestFramePermissions": ["camera", "geolocation", "microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

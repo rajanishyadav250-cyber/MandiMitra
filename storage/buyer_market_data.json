@@ -1,0 +1,14 @@
+{
+  "version": "1.0.0",
+  "updatedAt": "2026-12-16T00:00:00.000Z",
+  "customCrops": [],
+  "customMarkets": [],
+  "locationPreferences": null,
+  "farmLocation": {
+    "label": "Nelakondapalli, Khammam (Telangana)",
+    "lat": 17.1167,
+    "lng": 79.9833
+  },
+  "buyerDemands": [],
+  "sentBuyerOffers": []
+}

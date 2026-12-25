@@ -1,0 +1,201 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default-deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isSignedIn() &&
+        request.auth.token.email == 'rajanishyadav250@gmail.com' &&
+        request.auth.token.email_verified == true;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidFarmerProfile(data) {
+      return data.keys().hasAll(['name', 'phone', 'village', 'district', 'state']) &&
+        data.name is string && data.name.size() > 0 && data.name.size() <= 100 &&
+        data.phone is string && data.phone.size() <= 20 &&
+        data.village is string && data.village.size() <= 100 &&
+        data.district is string && data.district.size() <= 100 &&
+        data.state is string && data.state.size() <= 100;
+    }
+
+    function isValidDispatchRecord(data, userId) {
+      return data.keys().hasAll(['userId', 'cropName', 'quantityKg', 'bestMandi', 'bestNetReturn']) &&
+        data.userId is string && data.userId == userId && data.userId.size() <= 128 &&
+        data.cropName is string && data.cropName.size() <= 100 &&
+        data.quantityKg is number && data.quantityKg > 0 &&
+        data.bestMandi is string && data.bestMandi.size() <= 100 &&
+        data.bestNetReturn is number;
+    }
+
+    function isValidPreBooking(data, userId) {
+      return data.userId is string && data.userId == userId && data.userId.size() <= 128 &&
+        data.cropName is string && data.cropName.size() <= 100 &&
+        data.mandiName is string && data.mandiName.size() <= 100 &&
+        data.quantityKg is number && data.quantityKg > 0 &&
+        data.lockedPricePerKg is number && data.lockedPricePerKg > 0;
+    }
+
+    function isValidPriceAlert(data, userId) {
+      return data.userId is string && data.userId == userId && data.userId.size() <= 128 &&
+        data.cropName is string && data.cropName.size() <= 100 &&
+        data.targetPricePerKg is number && data.targetPricePerKg > 0;
+    }
+
+    function isValidFinanceLedger(data, userId) {
+      return data.keys().hasAll(['userId', 'balance', 'bankAccounts', 'transactions']) &&
+        data.keys().hasOnly(['userId', 'balance', 'bankAccounts', 'transactions', 'updatedAt']) &&
+        data.userId is string && data.userId == userId && data.userId.size() <= 128 &&
+        data.balance is number && data.balance >= 0 &&
+        data.bankAccounts is list && data.bankAccounts.size() <= 20 &&
+        data.transactions is list && data.transactions.size() <= 200 &&
+        (!('updatedAt' in data) || (data.updatedAt is string && data.updatedAt.size() <= 60));
+    }
+
+    function isValidBuyerDemand(data) {
+      return data.keys().hasAll([
+          'createdBy', 'cropId', 'cropName', 'quantityQtl',
+          'maxPricePerKg', 'warehouse', 'paymentTerm', 'status', 'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'createdBy', 'cropId', 'cropName', 'quantityQtl',
+          'maxPricePerKg', 'warehouse', 'paymentTerm', 'status', 'createdAt'
+        ]) &&
+        data.createdBy is string && data.createdBy.size() > 0 && data.createdBy.size() <= 128 &&
+        data.cropId is string && data.cropId.size() > 0 && data.cropId.size() <= 50 &&
+        data.cropName is string && data.cropName.size() > 0 && data.cropName.size() <= 100 &&
+        data.quantityQtl is number && data.quantityQtl > 0 && data.quantityQtl <= 100000 &&
+        data.maxPricePerKg is number && data.maxPricePerKg > 0 && data.maxPricePerKg <= 10000 &&
+        data.warehouse is string && data.warehouse.size() > 0 && data.warehouse.size() <= 140 &&
+        data.paymentTerm in ['instant_upi', 'within_24h', 'enam_escrow'] &&
+        data.status in ['active', 'closed'] &&
+        data.createdAt is string && data.createdAt.size() > 0 && data.createdAt.size() <= 60 &&
+        (!('id' in data) || isValidId(data.id));
+    }
+
+    function isValidComparisonRecord(data, userId) {
+      return data.keys().hasAll([
+          'userId', 'cropId', 'cropName', 'quantityValue', 'weightUnit', 'totalWeightKg',
+          'isDetailedMode', 'qualityGrade', 'packagingType', 'paymentPreference', 'lotNumber',
+          'minPriceThreshold', 'enteredMarkets', 'bestMandiId', 'bestMandiName',
+          'bestNetReturn', 'bestGrossRevenue', 'bestTransportCost', 'bestEffectiveRatePerKg',
+          'profitAdvantageInr', 'targetPriceMetCount', 'rankedResults', 'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'userId', 'cropId', 'cropName', 'quantityValue', 'weightUnit', 'totalWeightKg',
+          'isDetailedMode', 'qualityGrade', 'packagingType', 'paymentPreference', 'lotNumber',
+          'minPriceThreshold', 'enteredMarkets', 'bestMandiId', 'bestMandiName',
+          'bestNetReturn', 'bestGrossRevenue', 'bestTransportCost', 'bestEffectiveRatePerKg',
+          'profitAdvantageInr', 'targetPriceMetCount', 'rankedResults', 'notes', 'createdAt'
+        ]) &&
+        data.userId is string && data.userId == userId && data.userId.size() <= 128 &&
+        data.cropId is string && data.cropId.size() > 0 && data.cropId.size() <= 50 &&
+        data.cropName is string && data.cropName.size() > 0 && data.cropName.size() <= 100 &&
+        data.quantityValue is number && data.quantityValue > 0 &&
+        data.weightUnit in ['kg', 'quintal', 'ton', 'bag'] &&
+        data.totalWeightKg is number && data.totalWeightKg > 0 &&
+        data.isDetailedMode is bool &&
+        data.qualityGrade in ['grade_a', 'grade_b', 'grade_c'] &&
+        data.packagingType in ['plastic_crates', 'gunny_bags', 'loose', 'corrugated_boxes', 'loose_bulk'] &&
+        data.paymentPreference in ['upi_instant', 'dbt_bank', 'cash'] &&
+        data.lotNumber is string && data.lotNumber.size() <= 60 &&
+        data.minPriceThreshold is number && data.minPriceThreshold >= 0 &&
+        data.enteredMarkets is list && data.enteredMarkets.size() > 0 && data.enteredMarkets.size() <= 20 && data.enteredMarkets[0] is map &&
+        data.bestMandiId is string && data.bestMandiId.size() <= 100 &&
+        data.bestMandiName is string && data.bestMandiName.size() > 0 && data.bestMandiName.size() <= 100 &&
+        data.bestNetReturn is number &&
+        data.bestGrossRevenue is number &&
+        data.bestTransportCost is number &&
+        data.bestEffectiveRatePerKg is number &&
+        data.profitAdvantageInr is number &&
+        data.targetPriceMetCount is number &&
+        data.rankedResults is list && data.rankedResults.size() > 0 && data.rankedResults.size() <= 20 && data.rankedResults[0] is map &&
+        data.createdAt is string && data.createdAt.size() > 0 && data.createdAt.size() <= 60 &&
+        (!('notes' in data) || (data.notes is string && data.notes.size() <= 300)) &&
+        (!('id' in data) || isValidId(data.id));
+    }
+
+    // Farmer user profile
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow create: if isOwner(userId) && isValidId(userId) && isValidFarmerProfile(incoming());
+      allow update: if isOwner(userId) && isValidId(userId) && isValidFarmerProfile(incoming());
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      // Farmer saved dispatches & calculations subcollection
+      match /dispatches/{dispatchId} {
+        allow get: if isOwner(userId) && isValidId(dispatchId);
+        allow list: if isOwner(userId) && existing().userId == request.auth.uid;
+        allow create: if isOwner(userId) && isValidId(dispatchId) && isValidDispatchRecord(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(dispatchId) && isValidDispatchRecord(incoming(), userId);
+        allow delete: if isOwner(userId) && isValidId(dispatchId);
+      }
+
+      // Past Market Comparisons history subcollection (Details Entered + Results Obtained)
+      match /comparisons/{comparisonId} {
+        allow get: if isOwner(userId) && isValidId(comparisonId);
+        allow list: if isOwner(userId) && existing().userId == request.auth.uid;
+        allow create: if isOwner(userId) && isValidId(comparisonId) && isValidComparisonRecord(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(comparisonId) && isValidComparisonRecord(incoming(), userId) && incoming().userId == existing().userId && incoming().createdAt == existing().createdAt && incoming().diff(existing()).affectedKeys().hasOnly(['notes']);
+        allow delete: if isOwner(userId) && isValidId(comparisonId);
+      }
+
+      // Pre-Booking / Price Lock contracts subcollection
+      match /preBookings/{bookingId} {
+        allow get: if isOwner(userId) && isValidId(bookingId);
+        allow list: if isOwner(userId) && existing().userId == request.auth.uid;
+        allow create: if isOwner(userId) && isValidId(bookingId) && isValidPreBooking(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(bookingId) && isValidPreBooking(incoming(), userId);
+        allow delete: if isOwner(userId) && isValidId(bookingId);
+      }
+
+      // Price alert push settings subcollection
+      match /priceAlerts/{alertId} {
+        allow get: if isOwner(userId) && isValidId(alertId);
+        allow list: if isOwner(userId) && existing().userId == request.auth.uid;
+        allow create: if isOwner(userId) && isValidId(alertId) && isValidPriceAlert(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(alertId) && isValidPriceAlert(incoming(), userId);
+        allow delete: if isOwner(userId) && isValidId(alertId);
+      }
+
+      // Farmer bank accounts & transfer ledger subcollection
+      match /finance/{docId} {
+        allow get: if isOwner(userId) && isValidId(docId);
+        allow list: if isOwner(userId) && existing().userId == request.auth.uid;
+        allow create: if isOwner(userId) && isValidId(docId) && isValidFinanceLedger(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(docId) && isValidFinanceLedger(incoming(), userId) && incoming().userId == existing().userId;
+        allow delete: if isOwner(userId) && isValidId(docId);
+      }
+    }
+
+    // Shared Wholesale Buyer Procurement Demands (cross-user real-time marketplace)
+    match /buyerDemands/{demandId} {
+      allow get, list: if isSignedIn();
+      allow create: if isSignedIn() && isValidId(demandId) && isValidBuyerDemand(incoming()) && incoming().createdBy == request.auth.uid;
+      allow update: if isSignedIn() && isValidId(demandId) && (existing().createdBy == request.auth.uid || isAdmin()) && isValidBuyerDemand(incoming()) && incoming().createdBy == existing().createdBy && incoming().createdAt == existing().createdAt;
+      allow delete: if isSignedIn() && isValidId(demandId) && (existing().createdBy == request.auth.uid || isAdmin());
+    }
+  }
+}

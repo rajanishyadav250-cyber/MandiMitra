@@ -1,0 +1,330 @@
+{
+  "entities": {
+    "FarmerProfile": {
+      "title": "FarmerProfile",
+      "description": "Farmer identity, contact details, village location, and agricultural background",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "village": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "district": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "state": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "landSizeAcres": {
+          "type": "number"
+        },
+        "kisanId": {
+          "type": "string",
+          "maxLength": 50
+        },
+        "primaryCrops": {
+          "type": "array"
+        },
+        "hasTractor": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string"
+        },
+        "updatedAt": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "phone",
+        "village",
+        "district",
+        "state"
+      ]
+    },
+    "DispatchRecord": {
+      "title": "DispatchRecord",
+      "description": "Saved mandi comparison calculation or harvest dispatch record for a farmer",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "cropId": {
+          "type": "string",
+          "maxLength": 50
+        },
+        "cropName": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "quantityKg": {
+          "type": "number"
+        },
+        "bestMandi": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "bestNetReturn": {
+          "type": "number"
+        },
+        "bestRatePerKg": {
+          "type": "number"
+        },
+        "transportCost": {
+          "type": "number"
+        },
+        "distanceKm": {
+          "type": "number"
+        },
+        "date": {
+          "type": "string",
+          "maxLength": 50
+        },
+        "createdAt": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "userId",
+        "cropName",
+        "quantityKg",
+        "bestMandi",
+        "bestNetReturn"
+      ]
+    },
+    "MarketComparisonRecord": {
+      "title": "MarketComparisonRecord",
+      "description": "Complete historical market comparison storing all details entered and ranked results obtained for an authenticated user",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "userId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "cropId": {
+          "type": "string",
+          "maxLength": 50
+        },
+        "cropName": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "quantityValue": {
+          "type": "number"
+        },
+        "weightUnit": {
+          "type": "string",
+          "enum": ["kg", "quintal", "ton", "bag"],
+          "maxLength": 20
+        },
+        "totalWeightKg": {
+          "type": "number"
+        },
+        "isDetailedMode": {
+          "type": "boolean"
+        },
+        "qualityGrade": {
+          "type": "string",
+          "enum": ["grade_a", "grade_b", "grade_c"],
+          "maxLength": 20
+        },
+        "packagingType": {
+          "type": "string",
+          "enum": ["plastic_crates", "gunny_bags", "loose", "corrugated_boxes", "loose_bulk"],
+          "maxLength": 30
+        },
+        "paymentPreference": {
+          "type": "string",
+          "enum": ["upi_instant", "dbt_bank", "cash"],
+          "maxLength": 20
+        },
+        "lotNumber": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "minPriceThreshold": {
+          "type": "number"
+        },
+        "enteredMarkets": {
+          "type": "array"
+        },
+        "bestMandiId": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "bestMandiName": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "bestNetReturn": {
+          "type": "number"
+        },
+        "bestGrossRevenue": {
+          "type": "number"
+        },
+        "bestTransportCost": {
+          "type": "number"
+        },
+        "bestEffectiveRatePerKg": {
+          "type": "number"
+        },
+        "profitAdvantageInr": {
+          "type": "number"
+        },
+        "targetPriceMetCount": {
+          "type": "number"
+        },
+        "rankedResults": {
+          "type": "array"
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "createdAt": {
+          "type": "string",
+          "maxLength": 60
+        }
+      },
+      "required": [
+        "userId",
+        "cropId",
+        "cropName",
+        "quantityValue",
+        "weightUnit",
+        "totalWeightKg",
+        "isDetailedMode",
+        "qualityGrade",
+        "packagingType",
+        "paymentPreference",
+        "lotNumber",
+        "minPriceThreshold",
+        "enteredMarkets",
+        "bestMandiId",
+        "bestMandiName",
+        "bestNetReturn",
+        "bestGrossRevenue",
+        "bestTransportCost",
+        "bestEffectiveRatePerKg",
+        "profitAdvantageInr",
+        "targetPriceMetCount",
+        "rankedResults",
+        "createdAt"
+      ]
+    },
+    "PreBookingContract": {
+      "title": "PreBookingContract",
+      "description": "Farmer advance price-lock contract with guaranteed minimum APMC rate",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "cropId": { "type": "string", "maxLength": 50 },
+        "cropName": { "type": "string", "maxLength": 100 },
+        "mandiName": { "type": "string", "maxLength": 100 },
+        "quantityKg": { "type": "number" },
+        "lockedPricePerKg": { "type": "number" },
+        "status": { "type": "string", "enum": ["active", "redeemed", "cancelled", "expired"], "maxLength": 20 },
+        "createdAt": { "type": "string", "maxLength": 60 }
+      },
+      "required": ["userId", "cropName", "mandiName", "quantityKg", "lockedPricePerKg"]
+    },
+    "PriceAlert": {
+      "title": "PriceAlert",
+      "description": "Farmer target rate notification rule",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "cropId": { "type": "string", "maxLength": 50 },
+        "cropName": { "type": "string", "maxLength": 100 },
+        "targetPricePerKg": { "type": "number" },
+        "enabled": { "type": "boolean" },
+        "createdAt": { "type": "string", "maxLength": 60 }
+      },
+      "required": ["userId", "cropName", "targetPricePerKg"]
+    },
+    "FinanceLedger": {
+      "title": "FinanceLedger",
+      "description": "Farmer bank accounts, UPI payout IDs, and settlement ledger",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128 },
+        "balance": { "type": "number" },
+        "bankAccounts": { "type": "array" },
+        "transactions": { "type": "array" },
+        "updatedAt": { "type": "string", "maxLength": 60 }
+      },
+      "required": ["userId", "balance", "bankAccounts", "transactions"]
+    },
+    "BuyerDemand": {
+      "title": "BuyerDemand",
+      "description": "Shared wholesale buyer procurement requirement visible to registered farmers and buyers",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "cropId": { "type": "string", "maxLength": 50 },
+        "cropName": { "type": "string", "maxLength": 100 },
+        "quantityQtl": { "type": "number" },
+        "maxPricePerKg": { "type": "number" },
+        "warehouse": { "type": "string", "maxLength": 140 },
+        "paymentTerm": { "type": "string", "enum": ["instant_upi", "within_24h", "enam_escrow"], "maxLength": 30 },
+        "status": { "type": "string", "enum": ["active", "closed"], "maxLength": 20 },
+        "createdAt": { "type": "string", "maxLength": 60 }
+      },
+      "required": ["createdBy", "cropId", "cropName", "quantityQtl", "maxPricePerKg", "warehouse", "status", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "FarmerProfile",
+      "description": "Individual farmer profile document keyed by auth UID"
+    },
+    "/users/{userId}/dispatches/{dispatchId}": {
+      "schema": "DispatchRecord",
+      "description": "Harvest dispatches and saved market comparisons for a farmer"
+    },
+    "/users/{userId}/comparisons/{comparisonId}": {
+      "schema": "MarketComparisonRecord",
+      "description": "Full market comparison history entries with input parameters and calculated results"
+    },
+    "/users/{userId}/preBookings/{bookingId}": {
+      "schema": "PreBookingContract",
+      "description": "Farmer price-lock contracts per user"
+    },
+    "/users/{userId}/priceAlerts/{alertId}": {
+      "schema": "PriceAlert",
+      "description": "Farmer price alert rules per user"
+    },
+    "/users/{userId}/finance/{docId}": {
+      "schema": "FinanceLedger",
+      "description": "Farmer bank accounts and payout transfer ledger"
+    },
+    "/buyerDemands/{demandId}": {
+      "schema": "BuyerDemand",
+      "description": "Shared real-time wholesale buyer procurement demands"
+    }
+  }
+}
